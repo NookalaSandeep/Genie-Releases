@@ -100,8 +100,14 @@ jobs:
           HYD_KEY: ${{ secrets.HYD_DEPLOY_KEY }}
         run: |
           mkdir -p ~/.ssh
-          printf '%s\n' "$HYD_KEY" > ~/.ssh/hyd_deploy_key
+          # Accept PEM directly, or base64-encoded PEM (the stored secret is base64)
+          if [[ "$HYD_KEY" == -----BEGIN* ]]; then
+            printf '%s\n' "$HYD_KEY" > ~/.ssh/hyd_deploy_key
+          else
+            printf '%s' "$HYD_KEY" | base64 -d > ~/.ssh/hyd_deploy_key
+          fi
           chmod 600 ~/.ssh/hyd_deploy_key
+          head -1 ~/.ssh/hyd_deploy_key | grep -q "BEGIN OPENSSH PRIVATE KEY" || { echo "::error::HYD_DEPLOY_KEY is neither PEM nor base64-of-PEM"; exit 1; }
           cat >> ~/.ssh/config << 'EOF'
           Host oracle-india-hyd
               HostName 129.203.94.217
