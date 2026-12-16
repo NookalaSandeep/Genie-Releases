@@ -118,7 +118,7 @@ jobs:
           GH_TOKEN: not-a-real-token-publish-is-disabled
         run: |
           cd app
-          bash scripts/release-winapp.sh --verify "You are an expert interview answerer"
+          bash scripts/release-winapp.sh --verify "Prompt-cache ordering and answer-length budgets from 1.0.163"
 
       - name: Post-release verification
         if: steps.ver.outputs.skip == 'false'
