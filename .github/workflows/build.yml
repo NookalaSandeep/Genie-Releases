@@ -1,12 +1,11 @@
 # Genie WinApp — PUBLIC build relay (unlimited free Windows minutes)
 #
-# AUTO-TRIGGER (2026-12-18): schedule every 30 min — version-guard skips idle
-# runs (~0 cost; public repo = unlimited minutes). Manual workflow_dispatch
-# still available; repository_dispatch fires from the private repo when wired.
+# MANUAL ONLY (2026-12-22, owner directive): the 30-minute schedule and
+# repository_dispatch triggers are REMOVED. Releases ship exclusively via
+# manual workflow_dispatch from this repo's Actions tab. Pushing a version
+# bump no longer auto-releases; trigger the build deliberately.
 #
 # HOW IT WORKS (code stays private, minutes are free):
-#   The private repo (Genie_Win_App) sends a repository_dispatch event here
-#   whenever its version changes. This public repo contains ONLY this workflow.
 #   At build time the runner clones the PRIVATE repo using a fine-grained PAT
 #   (Contents:Read on that one repo), runs the official release-winapp.sh,
 #   uploads to R2 and publishes the feed. The private source never appears in
@@ -20,13 +19,7 @@
 #        - Expiration: shortest you tolerate (rotate each quarter)
 #   2. In THIS repo: Settings → Secrets and variables → Actions → New secret:
 #        PRIVATE_REPO_TOKEN = <the token>
-#   3. In the PRIVATE repo (Genie_Win_App): Settings → Secrets → Actions →
-#        RELAY_REPO_TOKEN = a classic PAT with `repo` scope (to fire the
-#        repository_dispatch at this repo) — then push a workflow there that
-#        sends the dispatch on version change.
-#      (Alternative, zero-token trigger: schedule — this workflow can also run
-#       on workflow_dispatch manually from here, or on a nightly cron that
-#       builds only when the private repo's version differs from the live feed.)
+#      (No RELAY_REPO_TOKEN / dispatch setup needed — releases are manual only.)
 #
 # LOG EXPOSURE NOTE (accepted by owner): build logs are PUBLIC. The release
 # script prints only step names, versions and statuses — no source content.
@@ -35,10 +28,9 @@
 name: genie-releases-build
 
 on:
-  schedule:
-    - cron: "17,47 * * * *"   # every 30 min — auto-release new versions, ~0 idle cost
-  repository_dispatch:
-    types: [genie-release]
+  # Manual only — owner directive 2026-12-22. The old schedule ("17,47 * * * *")
+  # and repository_dispatch triggers were removed; run releases deliberately
+  # from the Actions tab (workflow_dispatch) or `gh workflow run`.
   workflow_dispatch:
     inputs:
       ref:
