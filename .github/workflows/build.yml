@@ -34,9 +34,13 @@ on:
   workflow_dispatch:
     inputs:
       ref:
-        description: "Branch/tag in the private repo (default master)"
+        description: "Branch in the private repo (default main)"
         required: false
-        default: "master"
+        default: "main"
+      verify:
+        description: "Verify string unique to this release (asar must contain it)"
+        required: true
+        default: "Live-interview reliability: no stuck answers, no duplicates, no clipped responses"
 
 concurrency:
   group: genie-releases-build
@@ -51,7 +55,7 @@ jobs:
         id: ver
         shell: pwsh
         run: |
-          $v = Invoke-RestMethod -Uri "https://api.github.com/repos/${{ github.repository_owner }}/Genie_Win_App/contents/package.json?ref=master" -Headers @{ Authorization = "Bearer ${{ secrets.PRIVATE_REPO_TOKEN }}"; Accept = "application/vnd.github.raw" }
+          $v = Invoke-RestMethod -Uri "https://api.github.com/repos/${{ github.repository_owner }}/Genie_Win_App/contents/package.json?ref=${{ inputs.ref }}" -Headers @{ Authorization = "Bearer ${{ secrets.PRIVATE_REPO_TOKEN }}"; Accept = "application/vnd.github.raw" }
           $pkgVersion = $v.version
           $live = (Invoke-WebRequest -Uri "https://copilotgenie.com/latest.yml" -UseBasicParsing).Content -split "`n" | Where-Object { $_ -like "version:*" } | ForEach-Object { ($_ -split ":")[1].Trim() }
           Write-Host "private repo version: $pkgVersion | live feed: $live"
@@ -70,7 +74,7 @@ jobs:
           TOKEN: ${{ secrets.PRIVATE_REPO_TOKEN }}
         run: |
           git config --global core.autocrlf false
-          git clone --depth 1 --branch master \
+          git clone --depth 1 --branch ${{ inputs.ref }} \
             "https://x-access-token:${TOKEN}@github.com/${{ github.repository_owner }}/Genie_Win_App.git" app
           cd app
           echo "checked out: $(git log --oneline -1)"
@@ -122,7 +126,7 @@ jobs:
           GH_TOKEN: not-a-real-token-publish-is-disabled
         run: |
           cd app
-          bash scripts/release-winapp.sh --verify "Manual mode, reliability fixes, and PDF exports"
+          bash scripts/release-winapp.sh --verify "${{ inputs.verify }}"
 
       - name: Post-release verification
         if: steps.ver.outputs.skip == 'false'
