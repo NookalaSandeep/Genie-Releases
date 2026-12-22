@@ -12,12 +12,12 @@
 #   this repo - it exists only transiently on GitHub's runner disk.
 #
 # OWNER SETUP (one-time, ~4 minutes):
-#   1. GitHub â†’ Settings â†’ Developer settings â†’ Fine-grained personal access
-#      tokens â†’ Generate new token:
-#        - Repository access: Only selected â†’ Genie_Win_App
+#   1. GitHub          Settings          Developer settings          Fine-grained personal access
+#      tokens          Generate new token:
+#        - Repository access: Only selected          Genie_Win_App
 #        - Permissions: Contents = Read-only
 #        - Expiration: shortest you tolerate (rotate each quarter)
-#   2. In THIS repo: Settings â†’ Secrets and variables â†’ Actions â†’ New secret:
+#   2. In THIS repo: Settings          Secrets and variables          Actions          New secret:
 #        PRIVATE_REPO_TOKEN = <the token>
 #      (No RELAY_REPO_TOKEN / dispatch setup needed - releases are manual only.)
 #
