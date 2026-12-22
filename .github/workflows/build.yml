@@ -57,7 +57,7 @@ jobs:
         run: |
           $v = Invoke-RestMethod -Uri "https://api.github.com/repos/${{ github.repository_owner }}/Genie_Win_App/contents/package.json?ref=${{ inputs.ref }}" -Headers @{ Authorization = "Bearer ${{ secrets.PRIVATE_REPO_TOKEN }}"; Accept = "application/vnd.github.raw" }
           $pkgVersion = $v.version
-          $live = [System.Text.Encoding]::UTF8.GetString((Invoke-WebRequest -Uri "https://copilotgenie.com/latest.yml" -UseBasicParsing).Content) -split `"$n" | Where-Object { $_ -like "version:*" } | ForEach-Object { ($_ -split ":")[1].Trim() }
+          $live = [System.Text.Encoding]::UTF8.GetString((Invoke-WebRequest -Uri "https://copilotgenie.com/latest.yml" -UseBasicParsing).Content) -split `"n" | Where-Object { $_ -like "version:*" } | ForEach-Object { ($_ -split ":")[1].Trim() }
           Write-Host "private repo version: $pkgVersion | live feed: $live"
           if ($pkgVersion -eq $live) {
             "skip=true" | Out-File -Append $env:GITHUB_OUTPUT
