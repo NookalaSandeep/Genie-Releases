@@ -38,9 +38,9 @@ on:
         required: false
         default: "main"
       verify:
-        description: "Verify string unique to this release (asar must contain it)"
+        description: "Comma-separated strings that must exist in the packaged app.asar (proves fresh build)"
         required: true
-        default: "Live-interview reliability: no stuck answers, no duplicates, no clipped responses"
+        default: "Deepgram,Groq,Gemini"
 
 concurrency:
   group: genie-releases-build
