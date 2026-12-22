@@ -1,4 +1,4 @@
-# Genie WinApp â€” PUBLIC build relay (unlimited free Windows minutes)
+# Genie WinApp - PUBLIC build relay (unlimited free Windows minutes)
 #
 # MANUAL ONLY (2026-12-22, owner directive): the 30-minute schedule and
 # repository_dispatch triggers are REMOVED. Releases ship exclusively via
@@ -9,7 +9,7 @@
 #   At build time the runner clones the PRIVATE repo using a fine-grained PAT
 #   (Contents:Read on that one repo), runs the official release-winapp.sh,
 #   uploads to R2 and publishes the feed. The private source never appears in
-#   this repo â€” it exists only transiently on GitHub's runner disk.
+#   this repo - it exists only transiently on GitHub's runner disk.
 #
 # OWNER SETUP (one-time, ~4 minutes):
 #   1. GitHub â†’ Settings â†’ Developer settings â†’ Fine-grained personal access
@@ -19,16 +19,16 @@
 #        - Expiration: shortest you tolerate (rotate each quarter)
 #   2. In THIS repo: Settings â†’ Secrets and variables â†’ Actions â†’ New secret:
 #        PRIVATE_REPO_TOKEN = <the token>
-#      (No RELAY_REPO_TOKEN / dispatch setup needed â€” releases are manual only.)
+#      (No RELAY_REPO_TOKEN / dispatch setup needed - releases are manual only.)
 #
 # LOG EXPOSURE NOTE (accepted by owner): build logs are PUBLIC. The release
-# script prints only step names, versions and statuses â€” no source content.
+# script prints only step names, versions and statuses - no source content.
 # Do not add `set -x` or source-dumping steps.
 
 name: genie-releases-build
 
 on:
-  # Manual only â€” owner directive 2026-12-22. The old schedule ("17,47 * * * *")
+  # Manual only - owner directive 2026-12-22. The old schedule ("17,47 * * * *")
   # and repository_dispatch triggers were removed; run releases deliberately
   # from the Actions tab (workflow_dispatch) or `gh workflow run`.
   workflow_dispatch:
@@ -51,7 +51,7 @@ jobs:
     runs-on: windows-latest
     timeout-minutes: 45
     steps:
-      - name: Guard â€” version unchanged? (cheap check, saves Windows minutes)
+      - name: Guard - version unchanged? (cheap check, saves Windows minutes)
         id: ver
         shell: pwsh
         run: |
@@ -61,7 +61,7 @@ jobs:
           Write-Host "private repo version: $pkgVersion | live feed: $live"
           if ($pkgVersion -eq $live) {
             "skip=true" | Out-File -Append $env:GITHUB_OUTPUT
-            Write-Host "Version already live â€” skipping build."
+            Write-Host "Version already live - skipping build."
           } else {
             "skip=false" | Out-File -Append $env:GITHUB_OUTPUT
             "version=$pkgVersion" | Out-File -Append $env:GITHUB_OUTPUT
